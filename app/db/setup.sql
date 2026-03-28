@@ -1,7 +1,9 @@
 -- This file contains the SQL schema, it drops all tables and recreates them
 
-DROP TABLE IF EXISTS employees;
+
 DROP TABLE IF EXISTS timesheets;
+DROP TABLE IF EXISTS employees;
+
 
 -- To add a field to a table do
 -- CREATE TABLE table_name (
@@ -18,16 +20,23 @@ DROP TABLE IF EXISTS timesheets;
 -- Create employees table
 CREATE TABLE employees (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    full_name TEXT NULL
-    -- Rest of the fields
+    full_name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    phone TEXT,
+    date_of_birth DATE,
+    job_title TEXT,
+    department TEXT,
+    salary REAL,
+    start_date DATE,
+    end_date DATE
 );
 
 -- Create timesheets table
 CREATE TABLE timesheets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    -- Rest of the fields
+    employee_id INTEGER NOT NULL,
     start_time DATETIME NOT NULL,
     end_time DATETIME NOT NULL,
-    employee_id INTEGER NOT NULL,
+    summary TEXT,
     FOREIGN KEY (employee_id) REFERENCES employees(id)
 );
