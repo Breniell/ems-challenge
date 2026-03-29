@@ -108,17 +108,26 @@ const timesheets = [
 ];
 
 
+// Gestion des null : on filtre les clés null pour ne pas les inclure dans la requête
 const insertData = (table, data) => {
-  const columns = Object.keys(data[0]).join(', ');
-  const placeholders = Object.keys(data[0]).map(() => '?').join(', ');
-
-  const insertStmt = db.prepare(`INSERT INTO ${table} (${columns}) VALUES (${placeholders})`);
-
+  
   data.forEach(row => {
-    insertStmt.run(Object.values(row).map(v => v === null ? null : v));
-  });
+    // Séparer les colonnes non-null des colonnes null
+    const entries = Object.entries(row);
+    const nonNullEntries = entries.filter(([_, v]) => v !== null);
+    
+    const columns = nonNullEntries.map(([k]) => k).join(', ');
+    const placeholders = nonNullEntries.map(() => '?').join(', ');
+    const values = nonNullEntries.map(([_, v]) => v);
 
-  insertStmt.finalize();
+    db.run(
+      `INSERT INTO ${table} (${columns}) VALUES (${placeholders})`,
+      values,
+      (err) => {
+        if (err) console.error(`Erreur insertion dans ${table}:`, err.message);
+      }
+    );
+  });
 };
 
 db.serialize(() => {

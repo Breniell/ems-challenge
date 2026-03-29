@@ -1,53 +1,174 @@
 import { useLoaderData } from "react-router";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { getDB } from "~/db/getDB";
+import { ScheduleXCalendar, useNextCalendarApp } from "@schedule-x/react";
+import { createViewWeek, createViewMonthGrid } from "@schedule-x/calendar";
+import "@schedule-x/theme-default/dist/index.css";
+import "temporal-polyfill/global";
 
 export async function loader() {
   const db = await getDB();
   const timesheetsAndEmployees = await db.all(
-    "SELECT timesheets.*, employees.full_name, employees.id AS employee_id FROM timesheets JOIN employees ON timesheets.employee_id = employees.id"
+    `SELECT timesheets.*, employees.full_name, employees.id AS employee_id 
+     FROM timesheets 
+     JOIN employees ON timesheets.employee_id = employees.id`
   );
-
+  
   return { timesheetsAndEmployees };
 }
 
 export default function TimesheetsPage() {
   const { timesheetsAndEmployees } = useLoaderData();
+  const [view, setView] = useState<"table" | "calendar">("table");
+  const [filterEmployee, setFilterEmployee] = useState("");
+  const [search, setSearch] = useState("");
+
+  // Liste unique d'employés pour le filtre
+  const uniqueEmployees = Array.from(
+    new Map(
+      timesheetsAndEmployees.map((t: any) => [t.employee_id, t.full_name])
+    ).entries()
+  ).map(([id, name]) => ({ id, name }));
+
+  // Pipeline filtre + recherche
+  const filtered = timesheetsAndEmployees
+    .filter((t: any) =>
+      filterEmployee ? String(t.employee_id) === filterEmployee : true
+    )
+    .filter((t: any) => {
+      const q = search.toLowerCase();
+      return (
+        t.full_name?.toLowerCase().includes(q) ||
+        t.summary?.toLowerCase().includes(q) ||
+        t.start_time?.toLowerCase().includes(q) ||
+        t.end_time?.toLowerCase().includes(q)
+      );
+    });
+
+  // Préparation des événements pour le calendrier
+  const allCalendarEvents = useMemo(() =>
+  timesheetsAndEmployees.map((t: any) => {
+    const toZonedDateTime = (dt: string) => {
+      const normalized = dt.replace(" ", "T");
+      const plain = Temporal.PlainDateTime.from(normalized);
+      return plain.toZonedDateTime("Africa/Douala");
+    };
+
+    return {
+      id: String(t.id),
+      title: t.full_name,
+      start: toZonedDateTime(t.start_time),
+      end: toZonedDateTime(t.end_time),
+      description: t.summary ?? "",
+    };
+  }),
+  [timesheetsAndEmployees]
+);
+
+  const calendar = useNextCalendarApp({
+    views: [createViewWeek(), createViewMonthGrid()],
+    events: allCalendarEvents,
+  });
 
   return (
     <div>
+      <h1>Timesheets</h1>
+
+      <ul>
+        <li><a href="/timesheets/new">Nouveau Timesheet</a></li>
+        <li><a href="/employees">Liste des Employés</a></li>
+      </ul>
+
+      <hr />
+
+      {/* Toggle */}
       <div>
-        <button>Table View</button>
-        <button>Calendar View</button>
+        <button onClick={() => setView("table")} disabled={view === "table"}>
+          Vue Tableau
+        </button>
+        <button onClick={() => setView("calendar")} disabled={view === "calendar"}>
+          Vue Calendrier
+        </button>
       </div>
-      {/* Replace `true` by a variable that is changed when the view buttons are clicked */}
-      {true ? (
-        <div>
-          {timesheetsAndEmployees.map((timesheet: any) => (
-            <div key={timesheet.id}>
-              <ul>
-                <li>Timesheet #{timesheet.id}</li>
-                <ul>
-                  <li>Employee: {timesheet.full_name} (ID: {timesheet.employee_id})</li>
-                  <li>Start Time: {timesheet.start_time}</li>
-                  <li>End Time: {timesheet.end_time}</li>
-                </ul>
-              </ul>
-            </div>
+
+      <hr />
+
+      {/* Recherche */}
+      <div>
+        <input
+          type="text"
+          placeholder="Rechercher par employé, résumé, date..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {/* Filtre par employé */}
+      <div>
+        <label htmlFor="filterEmployee">Filtrer par employé : </label>
+        <select
+          id="filterEmployee"
+          value={filterEmployee}
+          onChange={(e) => setFilterEmployee(e.target.value)}
+        >
+          <option value="">-- Tous les employés --</option>
+          {uniqueEmployees.map((emp: any) => (
+            <option key={emp.id} value={emp.id}>
+              {emp.name}
+            </option>
           ))}
-        </div>
+        </select>
+      </div>
+
+      <p>{filtered.length} timesheet(s) trouvé(s)</p>
+
+      <hr />
+
+      {/* Vue Tableau */}
+      {view === "table" ? (
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Employé</th>
+              <th>Heure de Début</th>
+              <th>Heure de Fin</th>
+              <th>Résumé</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={6}>Aucun timesheet trouvé.</td>
+              </tr>
+            ) : (
+              filtered.map((timesheet: any) => (
+                <tr key={timesheet.id}>
+                  <td>{timesheet.id}</td>
+                  <td>
+                    <a href={`/employees/${timesheet.employee_id}`}>
+                      {timesheet.full_name}
+                    </a>
+                  </td>
+                  <td>{timesheet.start_time}</td>
+                  <td>{timesheet.end_time}</td>
+                  <td>{timesheet.summary ?? "—"}</td>
+                  <td>
+                    <a href={`/timesheets/${timesheet.id}`}>Voir</a>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       ) : (
-        <div>
-          <p>
-            To implement, see <a href="https://schedule-x.dev/docs/frameworks/react">Schedule X React documentation</a>.
-          </p>
+        /* Vue Calendrier */
+        <div style={{ height: "600px" }}>
+          <ScheduleXCalendar calendarApp={calendar} />
         </div>
       )}
-      <hr />
-      <ul>
-        <li><a href="/timesheets/new">New Timesheet</a></li>
-        <li><a href="/employees">Employees</a></li>
-      </ul>
+
     </div>
   );
 }
