@@ -1,5 +1,6 @@
-import { Form, redirect, useLoaderData, useActionData, type ActionFunction } from "react-router";
+import {redirect, useLoaderData, useActionData, type ActionFunction } from "react-router";
 import { getDB } from "~/db/getDB";
+import EmployeeForm from "~/components/EmployeeForm";
 
 export async function loader( { params }: any) {
    const db = await getDB();
@@ -66,128 +67,14 @@ export default function EmployeePage() {
   const errors = actionData?.errors ?? {};
 
   return (
-    <div>
-      <h1>Employé #{employee.id}</h1>
-
-      <Form method="post">
-
-        {/* Req 1 - Champs personnels */}
-        <h2>Informations Personnelles</h2>
-
-        <div>
-          <label htmlFor="full_name">Nom Complet *</label>
-          <input
-            type="text"
-            name="full_name"
-            id="full_name"
-            defaultValue={employee.full_name}
-            required
-          />
-          {errors.full_name && <span style={{ color: "red" }}>{errors.full_name}</span>}
-        </div>
-
-        <div>
-          <label htmlFor="email">Email *</label>
-          <input
-            type="email"
-            name="email"
-            id="email"
-            defaultValue={employee.email}
-            required
-          />
-          {errors.email && <span style={{ color: "red" }}>{errors.email}</span>}
-        </div>
-
-        <div>
-          <label htmlFor="phone">Téléphone</label>
-          <input
-            type="tel"
-            name="phone"
-            id="phone"
-            defaultValue={employee.phone}
-            placeholder="+237 6XX XXX XXX"
-          />
-          {errors.phone && <span style={{ color: "red" }}>{errors.phone}</span>}
-        </div>
-
-        <div>
-          <label htmlFor="date_of_birth">Date de Naissance</label>
-          <input
-            type="date"
-            name="date_of_birth"
-            id="date_of_birth"
-            defaultValue={employee.date_of_birth}
-          />
-          {errors.date_of_birth && <span style={{ color: "red" }}>{errors.date_of_birth}</span>}
-        </div>
-
-        {/* Req 2 - Champs professionnels */}
-        <h2>Informations Professionnelles</h2>
-
-        <div>
-          <label htmlFor="job_title">Poste</label>
-          <input
-            type="text"
-            name="job_title"
-            id="job_title"
-            defaultValue={employee.job_title}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="department">Département</label>
-          <input
-            type="text"
-            name="department"
-            id="department"
-            defaultValue={employee.department}
-          />
-        </div>
-
-        <div>
-          <label htmlFor="salary">Salaire (FCFA)</label>
-          <input
-            type="number"
-            name="salary"
-            id="salary"
-            defaultValue={employee.salary}
-            min="0"
-            step="1000"
-          />
-          {errors.salary && <span style={{ color: "red" }}>{errors.salary}</span>}
-        </div>
-
-        <div>
-          <label htmlFor="start_date">Date de Début *</label>
-          <input
-            type="date"
-            name="start_date"
-            id="start_date"
-            defaultValue={employee.start_date}
-            required
-          />
-          {errors.start_date && <span style={{ color: "red" }}>{errors.start_date}</span>}
-        </div>
-
-        <div>
-          <label htmlFor="end_date">Date de Fin</label>
-          <input
-            type="date"
-            name="end_date"
-            id="end_date"
-            defaultValue={employee.end_date}
-          />
-        </div>
-
-        <button type="submit">Mettre à Jour</button>
-      </Form>
-
-      {/* Req 4 - Navigation */}
-      <hr />
-      <ul>
-        <li><a href="/employees">Liste des Employés</a></li>
-        <li><a href="/employees/new">Nouvel Employé</a></li>
-        <li><a href="/timesheets">Timesheets</a></li>
+    <div className="max-w-3xl mx-auto px-4 py-8">
+      <h1 className="text-2xl font-bold text-gray-800 mb-6">Employé {employee.id}</h1>
+      <EmployeeForm employee={employee} errors={errors} />
+      <hr className="my-6" />
+      <ul className="flex gap-4 text-sm">
+        <li><a href="/employees" className="text-blue-600 hover:underline">← Liste des Employés</a></li>
+        <li><a href="/employees/new" className="text-blue-600 hover:underline">Nouvel Employé</a></li>
+        <li><a href="/timesheets" className="text-blue-600 hover:underline">Timesheets</a></li>
       </ul>
     </div>
   );

@@ -1,5 +1,6 @@
-import {  Form, redirect, useLoaderData, useActionData, type ActionFunction } from "react-router";
+import { redirect, useLoaderData, useActionData, type ActionFunction } from "react-router";
 import { getDB } from "~/db/getDB";
+import TimesheetForm from "~/components/TimesheetForm";
 
 export async function loader() {
   const db = await getDB();
@@ -58,52 +59,13 @@ export default function NewTimesheetPage() {
   const errors = actionData?.errors ?? {};
 
   return (
-    <div>
-      <h1>Nouveau Timesheet</h1>
-
-      <Form method="post">
-
-        {/* Req 9 - Dropdown employés */}
-        <div>
-          <label htmlFor="employee_id">Employé *</label>
-          <select name="employee_id" id="employee_id" required>
-            <option value="">-- Sélectionner un employé --</option>
-            {employees.map((employee: any) => (
-              <option key={employee.id} value={employee.id}>
-                {employee.full_name}
-              </option>
-            ))}
-          </select>
-          {errors.employee_id && <span style={{ color: "red" }}>{errors.employee_id}</span>}
-        </div>
-
-        {/* Req 8 - Start et end time */}
-        <div>
-          <label htmlFor="start_time">Heure de Début *</label>
-          <input type="datetime-local" name="start_time" id="start_time" required />
-          {errors.start_time && <span style={{ color: "red" }}>{errors.start_time}</span>}
-        </div>
-
-        <div>
-          <label htmlFor="end_time">Heure de Fin *</label>
-          <input type="datetime-local" name="end_time" id="end_time" required />
-          {errors.end_time && <span style={{ color: "red" }}>{errors.end_time}</span>}
-        </div>
-
-        {/* Bonus 10 - Résumé */}
-        <div>
-          <label htmlFor="summary">Résumé du travail effectué</label>
-          <textarea name="summary" id="summary" rows={4} placeholder="Décrivez le travail effectué durant cette période..." />
-        </div>
-
-        <button type="submit">Créer le Timesheet</button>
-      </Form>
-
-      {/* Req 10 - Navigation */}
-      <hr />
-      <ul>
-        <li><a href="/timesheets">Liste des Timesheets</a></li>
-        <li><a href="/employees">Liste des Employés</a></li>
+    <div className="max-w-3xl mx-auto px-4 py-8">
+      <h1 className="text-2xl font-bold text-gray-800 mb-6">Nouveau Timesheet</h1>
+      <TimesheetForm employees={employees} errors={errors} />
+      <hr className="my-6" />
+      <ul className="flex gap-4 text-sm">
+        <li><a href="/timesheets" className="text-blue-600 hover:underline">← Liste des Timesheets</a></li>
+        <li><a href="/employees" className="text-blue-600 hover:underline">Liste des Employés</a></li>
       </ul>
     </div>
   );

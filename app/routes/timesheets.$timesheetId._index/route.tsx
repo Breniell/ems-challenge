@@ -1,5 +1,7 @@
-import { Form, redirect, useLoaderData, useActionData, type ActionFunction } from "react-router";
+import {redirect, useLoaderData, useActionData, type ActionFunction } from "react-router";
 import { getDB } from "~/db/getDB";
+import TimesheetForm from "~/components/TimesheetForm";
+
 
 export async function loader({ params }: any) {
   const db = await getDB();
@@ -64,79 +66,17 @@ export default function TimesheetPage() {
   const actionData = useActionData();
   const errors = actionData?.errors ?? {};
 
-  // Formater les dates pour datetime-local (format: YYYY-MM-DDTHH:MM)
-  const formatDateTimeLocal = (datetime: string) => {
-    if (!datetime) return "";
-    return new Date(datetime).toISOString().slice(0, 16);
-  };
 
   return (
-    <div>
-      <h1>Timesheet #{timesheet.id}</h1>
-
-      <Form method="post">
-
-        {/* Dropdown employés */}
-        <div>
-          <label htmlFor="employee_id">Employé *</label>
-          <select name="employee_id" id="employee_id" required defaultValue={timesheet.employee_id}>
-            <option value="">-- Sélectionner un employé --</option>
-            {employees.map((employee: any) => (
-              <option key={employee.id} value={employee.id}>
-                {employee.full_name}
-              </option>
-            ))}
-          </select>
-          {errors.employee_id && <span style={{ color: "red" }}>{errors.employee_id}</span>}
-        </div>
-
-        {/* Start et end time */}
-        <div>
-          <label htmlFor="start_time">Heure de Début *</label>
-          <input
-            type="datetime-local"
-            name="start_time"
-            id="start_time"
-            defaultValue={formatDateTimeLocal(timesheet.start_time)}
-            required
-          />
-          {errors.start_time && <span style={{ color: "red" }}>{errors.start_time}</span>}
-        </div>
-
-        <div>
-          <label htmlFor="end_time">Heure de Fin *</label>
-          <input
-            type="datetime-local"
-            name="end_time"
-            id="end_time"
-            defaultValue={formatDateTimeLocal(timesheet.end_time)}
-            required
-          />
-          {errors.end_time && <span style={{ color: "red" }}>{errors.end_time}</span>}
-        </div>
-
-        {/* Résumé */}
-        <div>
-          <label htmlFor="summary">Résumé du travail effectué</label>
-          <textarea
-            name="summary"
-            id="summary"
-            rows={4}
-            defaultValue={timesheet.summary}
-            placeholder="Décrivez le travail effectué durant cette période..."
-          />
-        </div>
-
-        <button type="submit">Mettre à Jour</button>
-      </Form>
-
-      {/* Navigation */}
-      <hr />
-      <ul>
-        <li><a href="/timesheets">Liste des Timesheets</a></li>
-        <li><a href={`/employees/${timesheet.employee_id}`}>Voir l'Employé</a></li>
-        <li><a href="/employees">Liste des Employés</a></li>
-        <li><a href="/timesheets/new">Nouveau Timesheet</a></li>
+    <div className="max-w-3xl mx-auto px-4 py-8">
+      <h1 className="text-2xl font-bold text-gray-800 mb-6">Timesheet {timesheet.id}</h1>
+      <TimesheetForm timesheet={timesheet} employees={employees} errors={errors} />
+      <hr className="my-6" />
+      <ul className="flex gap-4 text-sm">
+        <li><a href="/timesheets" className="text-blue-600 hover:underline">← Liste des Timesheets</a></li>
+        <li><a href={`/employees/${timesheet.employee_id}`} className="text-blue-600 hover:underline">Voir l'Employé</a></li>
+        <li><a href="/employees" className="text-blue-600 hover:underline">Liste des Employés</a></li>
+        <li><a href="/timesheets/new" className="text-blue-600 hover:underline">Nouveau Timesheet</a></li>
       </ul>
     </div>
   );

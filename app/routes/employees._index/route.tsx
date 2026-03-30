@@ -5,33 +5,25 @@ import { getDB } from "~/db/getDB"
 export async function loader() {
   const db = await getDB()
   const employees = await db.all("SELECT * FROM employees;")
-
   return { employees }
 }
 
 export default function EmployeesPage() {
   const { employees } = useLoaderData()
 
-  // Barre de Recherche
   const [search, setSearch] = useState("")
-
-  // Tri
   const [sortField, setSortField] = useState<string>("id")
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc")
-
-  // Filtre par département
   const [filterDepartment, setFilterDepartment] = useState("")
-
-   // Pagination
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 5
 
-  // Liste unique de départements pour le filtre
+
   const departments = Array.from(
     new Set(employees.map((e: any) => e.department).filter(Boolean))
   )
 
-  // Gestion du tri : clic sur la même colonne inverse l'ordre
+
   const handleSort = (field: string) => {
     if (sortField === field) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc")
@@ -39,17 +31,19 @@ export default function EmployeesPage() {
       setSortField(field)
       setSortOrder("asc")
     }
-    // Retour à la page 1 quand on change le tri
+
     setCurrentPage(1)
   }
 
-  // Indicateur visuel du tri
+
+
   const sortIndicator = (field: string) => {
-    if (sortField !== field) return " ↕"
-    return sortOrder === "asc" ? " ↑" : " ↓"
+    if (sortField !== field) return "↕"
+    return sortOrder === "asc" ? "↑" : "↓"
   }
 
-  // Application du filtre, de la recherche et du tri
+
+
   const filteredEmployees = employees
     .filter((e: any) =>
       filterDepartment ? e.department === filterDepartment : true
@@ -71,14 +65,12 @@ export default function EmployeesPage() {
       return 0
     })
 
-  // Pagination
   const totalPages = Math.ceil(filteredEmployees.length / itemsPerPage)
   const paginatedEmployees = filteredEmployees.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   )
 
-    // Réinitialiser la page quand recherche ou filtre change
   const handleSearch = (value: string) => {
     setSearch(value)
     setCurrentPage(1)
@@ -90,34 +82,35 @@ export default function EmployeesPage() {
   }
 
   return (
-    <div>
-      <h1>Employés</h1>
+    <div className="max-w-6xl mx-auto px-4 py-8">
 
-      {/* Navigation */}
-      <ul>
-        <li><a href="/employees/new">Nouvel Employé</a></li>
-        <li><a href="/timesheets">Timesheets</a></li>
-      </ul>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-gray-800">Employés</h1>
+        <div className="flex gap-3">
+          <a href="/employees/new" className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+            Nouvel Employé
+          </a>
+          <a href="/timesheets" className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+            Timesheets
+          </a>
+        </div>
+      </div>
 
-      <hr />
-
-      {/* Barre de recherche */}
-      <div>
+      {/* Recherche + Filtre */}
+      <div className="bg-white rounded-xl shadow p-4 mb-4 flex flex-col md:flex-row gap-3">
         <input
           type="text"
           placeholder="Rechercher par nom, email, poste, département..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => handleSearch(e.target.value)}
+          className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
-      </div>
 
-       {/* Filtre par département */}
-      <div>
-        <label htmlFor="filterDepartment">Filtrer par département : </label>
         <select
-          id="filterDepartment"
           value={filterDepartment}
-          onChange={(e) => setFilterDepartment(e.target.value)}
+          onChange={(e) => handleFilter(e.target.value)}
+          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="">-- Tous les départements --</option>
           {departments.map((dept: any) => (
@@ -126,92 +119,108 @@ export default function EmployeesPage() {
         </select>
       </div>
 
-       <hr />
-
-      <p>
-        {filteredEmployees.length} employé(s) trouvé(s) — 
-        Page {currentPage} sur {totalPages === 0 ? 1 : totalPages}
+      {/* Compteur */}
+      <p className="text-sm text-gray-500 mb-2">
+        {filteredEmployees.length} employé(s) — Page {currentPage} sur {totalPages === 0 ? 1 : totalPages}
       </p>
 
       {/* Table */}
-      <table>
-        <thead>
-          <tr>
-            <th onClick={() => handleSort("id")} style={{ cursor: "pointer" }}>
-              #{sortIndicator("id")}
-            </th>
-            <th onClick={() => handleSort("full_name")} style={{ cursor: "pointer" }}>
-              Nom Complet{sortIndicator("full_name")}
-            </th>
-            <th onClick={() => handleSort("job_title")} style={{ cursor: "pointer" }}>
-              Poste{sortIndicator("job_title")}
-            </th>
-            <th onClick={() => handleSort("department")} style={{ cursor: "pointer" }}>
-              Département{sortIndicator("department")}
-            </th>
-            <th onClick={() => handleSort("email")} style={{ cursor: "pointer" }}>
-              Email{sortIndicator("email")}
-            </th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {paginatedEmployees.length === 0 ? (
+      <div className="bg-white rounded-xl shadow overflow-hidden mb-4">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
             <tr>
-              <td colSpan={6}>Aucun employé trouvé.</td>
+              <th onClick={() => handleSort("id")} className="px-4 py-3 text-left cursor-pointer hover:bg-gray-100 select-none">
+                N° {sortIndicator("id")}
+              </th>
+              <th onClick={() => handleSort("full_name")} className="px-4 py-3 text-left cursor-pointer hover:bg-gray-100 select-none">
+                Nom Complet {sortIndicator("full_name")}
+              </th>
+              <th onClick={() => handleSort("job_title")} className="px-4 py-3 text-left cursor-pointer hover:bg-gray-100 select-none">
+                Poste {sortIndicator("job_title")}
+              </th>
+              <th onClick={() => handleSort("department")} className="px-4 py-3 text-left cursor-pointer hover:bg-gray-100 select-none">
+                Département {sortIndicator("department")}
+              </th>
+              <th onClick={() => handleSort("email")} className="px-4 py-3 text-left cursor-pointer hover:bg-gray-100 select-none">
+                Email {sortIndicator("email")}
+              </th>
+              <th className="px-4 py-3 text-left">Action</th>
             </tr>
-          ) : (
-            paginatedEmployees.map((employee: any) => (
-              <tr key={employee.id}>
-                <td>{employee.id}</td>
-                <td>{employee.full_name}</td>
-                <td>{employee.job_title ?? "—"}</td>
-                <td>{employee.department ?? "—"}</td>
-                <td>{employee.email}</td>
-                <td>
-                  <a href={`/employees/${employee.id}`}>Voir</a>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {paginatedEmployees.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-4 py-6 text-center text-gray-400">
+                  Aucun employé trouvé.
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              paginatedEmployees.map((employee: any) => (
+                <tr key={employee.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-4 py-3 text-gray-500">{employee.id}</td>
+                  <td className="px-4 py-3 font-medium text-gray-800">{employee.full_name}</td>
+                  <td className="px-4 py-3 text-gray-600">{employee.job_title ?? "—"}</td>
+                  <td className="px-4 py-3">
+                    {employee.department ? (
+                      <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full">
+                        {employee.department}
+                      </span>
+                    ) : "—"}
+                  </td>
+                  <td className="px-4 py-3 text-gray-600">{employee.email}</td>
+                  <td className="px-4 py-3">
+                    <a href={`/employees/${employee.id}`} className="text-blue-600 hover:underline text-xs font-medium">
+                      Voir
+                    </a>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
-       {/* Contrôles pagination */}
-      <div>
+      {/* Pagination */}
+      <div className="flex items-center justify-center gap-1">
         <button
           onClick={() => setCurrentPage(1)}
           disabled={currentPage === 1}
+          className="px-3 py-1 rounded-lg text-sm border border-gray-300 disabled:opacity-40 hover:bg-gray-100"
         >
           «
         </button>
         <button
           onClick={() => setCurrentPage(p => p - 1)}
           disabled={currentPage === 1}
+          className="px-3 py-1 rounded-lg text-sm border border-gray-300 disabled:opacity-40 hover:bg-gray-100"
         >
           ‹
         </button>
-
         {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
           <button
             key={page}
             onClick={() => setCurrentPage(page)}
             disabled={currentPage === page}
-            style={{ fontWeight: currentPage === page ? "bold" : "normal" }}
+            className={`px-3 py-1 rounded-lg text-sm border transition-colors ${
+              currentPage === page
+                ? "bg-blue-600 text-white border-blue-600"
+                : "border-gray-300 hover:bg-gray-100"
+            }`}
           >
             {page}
           </button>
         ))}
-
         <button
           onClick={() => setCurrentPage(p => p + 1)}
           disabled={currentPage === totalPages || totalPages === 0}
+          className="px-3 py-1 rounded-lg text-sm border border-gray-300 disabled:opacity-40 hover:bg-gray-100"
         >
           ›
         </button>
         <button
           onClick={() => setCurrentPage(totalPages)}
           disabled={currentPage === totalPages || totalPages === 0}
+          className="px-3 py-1 rounded-lg text-sm border border-gray-300 disabled:opacity-40 hover:bg-gray-100"
         >
           »
         </button>

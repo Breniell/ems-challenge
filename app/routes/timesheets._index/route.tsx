@@ -71,45 +71,60 @@ export default function TimesheetsPage() {
   });
 
   return (
-    <div>
-      <h1>Timesheets</h1>
+    <div className="max-w-6xl mx-auto px-4 py-8">
 
-      <ul>
-        <li><a href="/timesheets/new">Nouveau Timesheet</a></li>
-        <li><a href="/employees">Liste des Employés</a></li>
-      </ul>
-
-      <hr />
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold text-gray-800">Timesheets</h1>
+        <div className="flex gap-3">
+          <a href="/timesheets/new" className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+            Nouveau Timesheet
+          </a>
+          <a href="/employees" className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+            Employés
+          </a>
+        </div>
+      </div>
 
       {/* Toggle */}
-      <div>
-        <button onClick={() => setView("table")} disabled={view === "table"}>
+      <div className="flex gap-2 mb-6">
+        <button
+          onClick={() => setView("table")}
+          disabled={view === "table"}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            view === "table"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-100 hover:bg-gray-200 text-gray-700"
+          }`}
+        >
           Vue Tableau
         </button>
-        <button onClick={() => setView("calendar")} disabled={view === "calendar"}>
+        <button
+          onClick={() => setView("calendar")}
+          disabled={view === "calendar"}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            view === "calendar"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-100 hover:bg-gray-200 text-gray-700"
+          }`}
+        >
           Vue Calendrier
         </button>
       </div>
 
-      <hr />
-
-      {/* Recherche */}
-      <div>
+      {/* Recherche + Filtre */}
+      <div className="bg-white rounded-xl shadow p-4 mb-4 flex flex-col md:flex-row gap-3">
         <input
           type="text"
           placeholder="Rechercher par employé, résumé, date..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
-      </div>
-
-      {/* Filtre par employé */}
-      <div>
-        <label htmlFor="filterEmployee">Filtrer par employé : </label>
         <select
-          id="filterEmployee"
           value={filterEmployee}
           onChange={(e) => setFilterEmployee(e.target.value)}
+          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="">-- Tous les employés --</option>
           {uniqueEmployees.map((emp: any) => (
@@ -120,51 +135,57 @@ export default function TimesheetsPage() {
         </select>
       </div>
 
-      <p>{filtered.length} timesheet(s) trouvé(s)</p>
-
-      <hr />
+      {/* Compteur */}
+      <p className="text-sm text-gray-500 mb-2">
+        {filtered.length} timesheet(s) trouvé(s)
+      </p>
 
       {/* Vue Tableau */}
       {view === "table" ? (
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Employé</th>
-              <th>Heure de Début</th>
-              <th>Heure de Fin</th>
-              <th>Résumé</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 ? (
+        <div className="bg-white rounded-xl shadow overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
               <tr>
-                <td colSpan={6}>Aucun timesheet trouvé.</td>
+                <th className="px-4 py-3 text-left">N°</th>
+                <th className="px-4 py-3 text-left">Employé</th>
+                <th className="px-4 py-3 text-left">Heure de Début</th>
+                <th className="px-4 py-3 text-left">Heure de Fin</th>
+                <th className="px-4 py-3 text-left">Résumé</th>
+                <th className="px-4 py-3 text-left">Action</th>
               </tr>
-            ) : (
-              filtered.map((timesheet: any) => (
-                <tr key={timesheet.id}>
-                  <td>{timesheet.id}</td>
-                  <td>
-                    <a href={`/employees/${timesheet.employee_id}`}>
-                      {timesheet.full_name}
-                    </a>
-                  </td>
-                  <td>{timesheet.start_time}</td>
-                  <td>{timesheet.end_time}</td>
-                  <td>{timesheet.summary ?? "—"}</td>
-                  <td>
-                    <a href={`/timesheets/${timesheet.id}`}>Voir</a>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-6 text-center text-gray-400">
+                    Aucun timesheet trouvé.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                filtered.map((timesheet: any) => (
+                  <tr key={timesheet.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-4 py-3 text-gray-500">{timesheet.id}</td>
+                    <td className="px-4 py-3 font-medium text-gray-800">
+                      <a href={`/employees/${timesheet.employee_id}`} className="text-blue-600 hover:underline">
+                        {timesheet.full_name}
+                      </a>
+                    </td>
+                    <td className="px-4 py-3 text-gray-600">{timesheet.start_time}</td>
+                    <td className="px-4 py-3 text-gray-600">{timesheet.end_time}</td>
+                    <td className="px-4 py-3 text-gray-600 max-w-xs truncate">{timesheet.summary ?? "—"}</td>
+                    <td className="px-4 py-3">
+                      <a href={`/timesheets/${timesheet.id}`} className="text-blue-600 hover:underline text-xs font-medium">
+                        Voir
+                      </a>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       ) : (
-        /* Vue Calendrier */
-        <div style={{ height: "600px" }}>
+        <div className="bg-white rounded-xl shadow overflow-hidden" style={{ height: "600px" }}>
           <ScheduleXCalendar calendarApp={calendar} />
         </div>
       )}
